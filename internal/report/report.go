@@ -78,6 +78,8 @@ var templates = template.Must(template.New("").Funcs(template.FuncMap{
 	"short":    audit.Short,
 	"bytes":    audit.Bytes,
 	"host":     hostOf,
+	"pageName": pageName,
+	"wait":     waitText,
 	"plural":   plural,
 	"band":     bandOf,
 	"add":      func(a, b int) int { return a + b },
@@ -363,6 +365,21 @@ func hostOf(address string) string {
 		return address
 	}
 	return u.Host
+}
+
+// pageName is how a page is named in a sentence.
+func pageName(site, address string) string {
+	if name := audit.Short(site, address); name != "/" {
+		return name
+	}
+	return "the home page"
+}
+
+func waitText(ms int64) string {
+	if ms < 1 {
+		return "under 1 ms"
+	}
+	return fmt.Sprintf("%d ms", ms)
 }
 
 func slug(s string) string { return strings.ReplaceAll(strings.ToLower(s), " ", "-") }

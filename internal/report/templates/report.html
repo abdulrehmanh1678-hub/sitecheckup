@@ -20,7 +20,7 @@
       <circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="9"/>
       <circle cx="60" cy="60" r="52" fill="none" stroke="var(--band)" stroke-width="9" stroke-linecap="{{if .Score}}round{{else}}butt{{end}}" stroke-dasharray="{{printf "%.1f" .Dash}} 326.7" transform="rotate(-90 60 60)"/>
     </svg>
-    <div class="figure"><span class="number">{{.Score}}</span><span class="quiet">of 100, grade {{.Grade}}</span></div>
+    <div class="figure"><span class="number">{{.Score}}</span><span class="quiet grade">of 100, grade {{.Grade}}</span></div>
   </div>
   <div>
     <p class="lead">
@@ -41,7 +41,7 @@
   <div><dt>Links checked</dt><dd>{{.Stats.LinksChecked}}</dd></div>
   <div><dt>Files measured</dt><dd>{{.Stats.Files}}</dd></div>
   <div><dt>Average page size</dt><dd>{{bytes .Stats.AverageBytes}}</dd></div>
-  <div><dt>Typical server wait</dt><dd>{{.Stats.MedianWaitMS}} ms</dd></div>
+  <div><dt>Typical server wait</dt><dd>{{wait .Stats.MedianWaitMS}}</dd></div>
 </dl>
 
 {{if .Top}}
@@ -65,7 +65,7 @@
   <ul class="places">
   {{- range .Places}}
     <li>{{if .Detail}}<span class="detail">{{.Detail}}</span>{{end}}{{if .Snippet}}<code>{{.Snippet}}</code>{{end}}
-    {{- if .Pages}} <span class="on">{{if or .Detail .Snippet}}on {{end}}{{range $i, $p := .Pages}}{{if $i}}, {{end}}{{short $.Site $p}}{{end}}{{if .More}} and {{plural .More "more page" "more pages"}}{{end}}</span>{{end}}</li>
+    {{- if .Pages}} <span class="on">{{if or .Detail .Snippet}}Found on {{end}}{{range $i, $p := .Pages}}{{if $i}}, {{end}}{{pageName $.Site $p}}{{end}}{{if .More}} and {{plural .More "more page" "more pages"}}{{end}}</span>{{end}}</li>
   {{- end}}
   {{- if .Hidden}}<li class="on">and {{.Hidden}} more, listed in the JSON file</li>{{end}}
   </ul>
@@ -83,7 +83,7 @@
 <thead><tr><th scope="col">Page</th><th scope="col" class="num">Problems</th><th scope="col" class="num">Server wait</th><th scope="col">Size</th></tr></thead>
 <tbody>
 {{- range .Rows}}
-<tr><td class="address">{{short $.Site .URL}}<small>{{if .Title}}{{.Title}}{{else}}No title{{end}}</small></td><td class="num">{{.Issues}}</td><td class="num">{{.WaitMS}} ms</td><td class="weight">{{bytes .Bytes}} in {{plural (add .Files 1) "file" "files"}}<div class="bar"><span style="width:{{.Percent}}%"></span></div></td></tr>
+<tr><td class="address">{{short $.Site .URL}}<small>{{if .Title}}{{.Title}}{{else}}No title{{end}}</small></td><td class="num">{{.Issues}}</td><td class="num">{{wait .WaitMS}}</td><td class="weight">{{bytes .Bytes}} in {{plural (add .Files 1) "file" "files"}}<div class="bar"><span style="width:{{.Percent}}%"></span></div></td></tr>
 {{- end}}
 </tbody>
 </table>
