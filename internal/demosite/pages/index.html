@@ -1,0 +1,18 @@
+{{template "head" .}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{if .Fixed}}<title>{{.Title}}</title>
+<meta name="description" content="Slow-risen sourdough, morning pastries and celebration cakes, baked by hand every day. Order online by noon and collect the next morning.">
+{{else}}<title>Home</title>{{end}}
+{{template "social" .}}
+{{template "assets" .}}
+<h1>Bread worth getting up for</h1>
+{{if .Fixed}}<img src="/img/loaf.jpg" alt="A round sourdough loaf cooling on a rack" width="960" height="640">
+{{else}}<img src="/img/hero.png">{{end}}
+<p>We have baked on the same corner since the oven was first lit. Our starter is fed twice a day, every loaf is shaped by hand, and nothing leaves the kitchen until it has had a full night to rise. That is why the crust cracks and the middle stays soft for days.</p>
+<h2>This week at the counter</h2>
+<p>The seeded rye is back, and there are hazelnut buns until they run out. If you need a cake for the weekend, tell us by Thursday so we have time to do it properly. We can write a name on it, leave out the nuts, or make it large enough for forty people.</p>
+{{if .Fixed}}<p><a href="/breads">See the bread we bake each day</a> or <a href="/contact#hours">check our opening hours</a>.</p>
+{{else}}<p>For this week's menu <a href="/menu">click here</a>. For opening times <a href="/contact#hours">click here</a>.</p>{{end}}
+<h2>Order ahead</h2>
+<p>Order online before noon and your bread will be waiting the next morning, wrapped and with your name on it.</p>
+{{template "foot" .}}

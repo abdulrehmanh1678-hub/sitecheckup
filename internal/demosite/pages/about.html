@@ -1,0 +1,15 @@
+{{template "head" .}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{if .Fixed}}<title>{{.Title}}</title>
+<meta name="description" content="Three bakers, one oven and a starter older than the shop. Read how Crumb &amp; Co. began and who gets up at three to make your bread.">
+{{else}}<title>Crumb &amp; Co</title>{{end}}
+{{template "social" .}}
+{{template "assets" .}}
+<h1>About us</h1>
+{{if .Fixed}}<img src="/img/tin.jpg" alt="Tin loaves lined up on a wooden shelf" width="640" height="420" loading="lazy">
+{{else}}<img src="/img/team-photo.jpg" alt="The three bakers outside the shop"><h1>Since the very beginning</h1>{{end}}
+<p>It started with one borrowed oven and a jar of starter that somebody's grandmother had kept alive for years. We sold twelve loaves on the first morning and gave the thirteenth to the postman, who told everyone on his round.</p>
+<p>Today three of us bake and two of us sell. The day begins at three, when the first dough comes out of the cold room, and the shutters go up at seven. What we do not sell by closing time goes to the shelter two streets away.</p>
+{{if .Fixed}}<p>Come and <a href="/contact">find us at the shop</a>, or <a href="/wholesale">ask about bread for your café</a>.</p>
+{{else}}<p>Read <a href="/our-story">our story</a>, meet <a href="/team">the team</a>, or visit <a href="https://oldfriends.example/bakery">our friends at the café</a>.</p>{{end}}
+{{template "foot" .}}

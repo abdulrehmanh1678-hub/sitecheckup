@@ -1,0 +1,35 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds one file per system and attaches them.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - run: go test ./...
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+            export GOOS=${target%/*} GOARCH=${target#*/}
+            name=sitecheckup-$GOOS-$GOARCH
+            [ "$GOOS" = windows ] && name=$name.exe
+            go build -trimpath -ldflags "-s -w -X main.version=$GITHUB_REF_NAME" -o "dist/$name" ./cmd/sitecheckup
+          done
+          cd dist && sha256sum * > checksums.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes

@@ -1,0 +1,111 @@
+{{template "open"}}
+<title>Website audit of {{host .Site}}</title>
+<style>{{.Style}}</style>
+</head>
+<body>
+<div class="sheet">
+<header class="masthead">
+  <div>
+    <p class="quiet">Website audit{{if .Brand.Client}} for {{.Brand.Client}}{{end}}</p>
+    <h1>{{host .Site}}</h1>
+    <p class="quiet">{{date .Generated}}</p>
+  </div>
+  {{template "by" .Brand}}
+</header>
+<main>
+{{$band := band .Score}}
+<section class="verdict" aria-label="Overall result">
+  <div class="ring {{$band.Class}}">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" stroke-width="9"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--band)" stroke-width="9" stroke-linecap="{{if .Score}}round{{else}}butt{{end}}" stroke-dasharray="{{printf "%.1f" .Dash}} 326.7" transform="rotate(-90 60 60)"/>
+    </svg>
+    <div class="figure"><span class="number">{{.Score}}</span><span class="quiet">of 100, grade {{.Grade}}</span></div>
+  </div>
+  <div>
+    <p class="lead">
+    {{- if not .Issues}}Every check passed. There is nothing to fix.
+    {{- else}}The audit found {{plural (len .Issues) "problem" "problems"}} worth fixing
+    {{- with index .Counts "high"}}, {{.}} of them serious{{end}}.
+    {{- if gt .ScoreAfterTop .Score}} Fixing the {{if gt (len .Issues) (len .Top)}}first {{len .Top}} below{{else}}list below{{end}} would lift the score from {{.Score}} to {{.ScoreAfterTop}}.{{end}}{{end}}</p>
+    <ul class="meters">
+    {{- range .Sections}}{{$b := band .Score}}
+      <li class="{{$b.Class}}"><a href="#{{.ID}}">{{.Name}}</a><div class="bar"><span style="width:{{.Score}}%"></span></div><span class="value"><strong>{{.Score}}</strong> {{$b.Label}}</span></li>
+    {{- end}}
+    </ul>
+  </div>
+</section>
+
+<dl class="stats">
+  <div><dt>Pages read</dt><dd>{{.Stats.Pages}}</dd></div>
+  <div><dt>Links checked</dt><dd>{{.Stats.LinksChecked}}</dd></div>
+  <div><dt>Files measured</dt><dd>{{.Stats.Files}}</dd></div>
+  <div><dt>Average page size</dt><dd>{{bytes .Stats.AverageBytes}}</dd></div>
+  <div><dt>Typical server wait</dt><dd>{{.Stats.MedianWaitMS}} ms</dd></div>
+</dl>
+
+{{if .Top}}
+<h2>Fix these first</h2>
+<ol class="top">
+{{- range .Top}}
+  <li><span class="n">{{.Number}}</span><h3><a href="#{{.ID}}">{{.Title}}</a></h3><span class="gain">{{if .Gain}}+{{points .Gain}} points{{end}}</span><p>{{.Fix}}</p></li>
+{{- end}}
+</ol>
+{{end}}
+
+{{range .Sections}}{{$b := band .Score}}
+<section aria-labelledby="{{.ID}}">
+<div class="section-head"><h2 id="{{.ID}}">{{.Name}}</h2><span>{{.Score}} of 100, {{lower $b.Label}}</span></div>
+{{- range .Issues}}
+<article class="issue">
+  <header><h3 id="{{.Issue.ID}}">{{.Title}}</h3><span class="where">{{template "sev" .Severity}} &nbsp;{{if .SiteWide}}Whole site{{else}}{{.AffectedPages}} of {{plural $.Stats.Pages "page" "pages"}}{{end}}</span></header>
+  <p>{{.Why}}</p>
+  <p class="fix"><strong>What to do:</strong> {{.Fix}}</p>
+  {{- if not (and .SiteWide .JustPages)}}
+  <ul class="places">
+  {{- range .Places}}
+    <li>{{if .Detail}}<span class="detail">{{.Detail}}</span>{{end}}{{if .Snippet}}<code>{{.Snippet}}</code>{{end}}
+    {{- if .Pages}} <span class="on">{{if or .Detail .Snippet}}on {{end}}{{range $i, $p := .Pages}}{{if $i}}, {{end}}{{short $.Site $p}}{{end}}{{if .More}} and {{plural .More "more page" "more pages"}}{{end}}</span>{{end}}</li>
+  {{- end}}
+  {{- if .Hidden}}<li class="on">and {{.Hidden}} more, listed in the JSON file</li>{{end}}
+  </ul>
+  {{- end}}
+</article>
+{{- else}}
+<p>Every check in this section passed.</p>
+{{- end}}
+</section>
+{{end}}
+
+<h2>Pages in this audit</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Page</th><th scope="col" class="num">Problems</th><th scope="col" class="num">Server wait</th><th scope="col">Size</th></tr></thead>
+<tbody>
+{{- range .Rows}}
+<tr><td class="address">{{short $.Site .URL}}<small>{{if .Title}}{{.Title}}{{else}}No title{{end}}</small></td><td class="num">{{.Issues}}</td><td class="num">{{.WaitMS}} ms</td><td class="weight">{{bytes .Bytes}} in {{plural (add .Files 1) "file" "files"}}<div class="bar"><span style="width:{{.Percent}}%"></span></div></td></tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{if .RowsHidden}}<p class="quiet">{{plural .RowsHidden "more page is" "more pages are"}} listed in the JSON file.</p>{{end}}
+
+{{if .Passed}}
+<h2>What is already right</h2>
+<ul class="passed">{{range .Passed}}<li>{{.Title}}</li>{{end}}</ul>
+{{end}}
+
+<h2>How this audit was done</h2>
+<ul class="limits">
+  <li>An automatic checker visited the site like a search engine does: it followed links, obeyed robots.txt and changed nothing.</li>
+  <li>Each category starts at 100 and loses up to 25 points for a serious problem, 10 for a medium one and 4 for a small one, depending on how many pages are affected.</li>
+  <li>Page sizes count the page, its images, scripts and stylesheets. Fonts, videos and anything loaded later by a script are not included.</li>
+  <li>Automatic checks find only some accessibility problems. Color contrast, keyboard use and the quality of the writing need a person.</li>
+  {{- range .Notes}}
+  <li>{{.}}</li>
+  {{- end}}
+</ul>
+</main>
+</div>
+</body>
+</html>

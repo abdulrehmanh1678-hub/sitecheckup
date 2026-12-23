@@ -1,0 +1,19 @@
+{{template "head" .}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{if .Fixed}}<title>{{.Title}}</title>
+<meta name="description" content="Our daily breads: country sourdough, seeded rye, oat tin loaf and olive focaccia, with what goes into each one and when it leaves the oven.">
+{{else}}<title>Crumb &amp; Co</title>{{end}}
+{{template "social" .}}
+{{template "assets" .}}
+<h1>Our breads</h1>
+{{if .Fixed}}<img src="/img/rye.jpg" alt="Sliced rye bread with sunflower seeds" width="640" height="420" loading="lazy">
+{{else}}<img src="/img/rye.jpg" alt="IMG_2041.jpg"><img src="/img/tin.jpg">{{end}}
+<h2>Country sourdough</h2>
+<p>Our everyday loaf. Wheat flour, a little rye, water and salt, left to rise for eighteen hours. It is good fresh, better the next day, and makes fine toast after that.</p>
+<h2>Seeded rye</h2>
+<p>Dense, dark and full of sunflower, pumpkin and linseed. We soak the seeds overnight so they stay soft. Slice it thinly and keep it in paper, not plastic.</p>
+<h2>Oat tin loaf</h2>
+<p>A soft sandwich bread with rolled oats and a spoonful of honey. Children like it, and so do people who say they do not like brown bread.</p>
+<h2>Olive focaccia</h2>
+<p>Only on Fridays and Saturdays. Plenty of oil, green olives and coarse salt. It sells out before lunch, so order ahead if you are counting on it.</p>
+{{template "foot" .}}

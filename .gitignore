@@ -1,0 +1,7 @@
+/sitecheckup
+/sitecheckup.exe
+/reports/
+/demo-reports/
+/dist/
+node_modules/
+coverage.out

@@ -1,0 +1,21 @@
+{{template "head" .}}
+{{if .Fixed}}<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="Order bread, buns and cakes online before noon and collect them the next morning. Pay at the counter, and change your order any time before noon.">
+{{else}}<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Order bread and cakes online from Crumb &amp; Co. | Fresh sourdough, rye, buns and pastries every morning</title>
+<meta name="robots" content="noindex">{{end}}
+{{template "social" .}}
+{{template "assets" .}}
+<h1>Order online</h1>
+{{if .Fixed}}<img src="/img/basket.jpg" alt="A paper bag of bread on the counter" width="640" height="420">
+{{else}}<img src="http://crumbandco.example/img/basket.jpg" alt="A paper bag of bread on the counter">{{end}}
+<p>Order before noon and collect the next morning from seven. Your bread will be in a paper bag with your name on it, on the shelf behind the till. You pay when you collect, by card or in cash.</p>
+<form action="/order" method="post">
+  <p><label for="loaf">Loaf</label> <select id="loaf" name="loaf"><option>Country sourdough</option><option>Seeded rye</option><option>Oat tin loaf</option></select></p>
+  <p><label for="number">How many</label> <input id="number" name="number" type="number" value="1"></p>
+  <button type="submit">Place order</button>
+</form>
+<h2>Changed your mind?</h2>
+<p>Call or write before noon and we will change or cancel your order. After that the dough is already shaped, so we cannot take it back, but we will gladly keep your bread until closing time.</p>
+{{template "foot" .}}

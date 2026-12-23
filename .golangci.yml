@@ -1,0 +1,19 @@
+version: "2"
+linters:
+  enable:
+    - bodyclose
+    - misspell
+    - unconvert
+  settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - (*compress/gzip.Writer).Close
+        - (io.Closer).Close
+        - (net.Listener).Close
+        - (*os.File).Close
+formatters:
+  enable:
+    - gofmt

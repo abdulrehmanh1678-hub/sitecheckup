@@ -1,0 +1,36 @@
+{{template "open"}}
+<title>Progress on {{host .Site}}</title>
+<style>{{.Style}}</style>
+</head>
+<body>
+<div class="sheet">
+<header class="masthead">
+  <div>
+    <p class="quiet">Website progress report{{if .Brand.Client}} for {{.Brand.Client}}{{end}}</p>
+    <h1>{{host .Site}}</h1>
+    <p class="quiet">{{date .Before}} to {{date .After}}</p>
+  </div>
+  {{template "by" .Brand}}
+</header>
+<main>
+<section class="verdict" aria-label="Overall change">
+  <div class="change"><span class="was">{{.ScoreFrom}}</span><span class="arrow" aria-hidden="true">→</span><span>{{.ScoreTo}}</span></div>
+  <div>
+    <p class="lead">The score went from {{.ScoreFrom}} (grade {{.GradeFrom}}) to {{.ScoreTo}} (grade {{.GradeTo}}). {{plural (len .Fixed) "problem was" "problems were"}} fixed, {{plural (len .Remaining) "is" "are"}} still open and {{len .New}} new.</p>
+    <ul class="meters">
+    {{- range .Categories}}{{$b := band .To}}
+      <li class="{{$b.Class}}"><span>{{.Name}}</span><div class="bar"><span style="width:{{.To}}%"></span></div><span class="value">{{.From}} → <strong>{{.To}}</strong></span></li>
+    {{- end}}
+    </ul>
+  </div>
+</section>
+{{if .Fixed}}<h2>Fixed</h2>
+<ul class="list">{{range .Fixed}}<li>{{template "sev" .Severity}}<span>{{.Title}}</span><span class="quiet">{{.Category}}</span></li>{{end}}</ul>{{end}}
+{{if .New}}<h2>New since last time</h2>
+<ul class="list">{{range .New}}<li>{{template "sev" .Severity}}<span>{{.Title}}</span><span class="quiet">{{.Category}}</span></li>{{end}}</ul>{{end}}
+{{if .Remaining}}<h2>Still open</h2>
+<ul class="list">{{range .Remaining}}<li>{{template "sev" .Severity}}<span>{{.Title}}</span><span class="quiet">{{plural .Now "place" "places"}}, was {{.Before}}</span></li>{{end}}</ul>{{end}}
+</main>
+</div>
+</body>
+</html>

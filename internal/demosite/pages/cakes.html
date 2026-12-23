@@ -1,0 +1,19 @@
+{{template "head" .}}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{if .Fixed}}<title>{{.Title}}</title>
+<meta name="description" content="Celebration cakes made to order in four sizes, from a small carrot cake to a chocolate cake for forty. Two days' notice is all we need.">
+{{else}}<title>Crumb &amp; Co</title>
+<meta name="description" content="Cakes.">{{end}}
+{{template "social" .}}
+{{template "assets" .}}
+<h1>Cakes to order</h1>
+{{if .Fixed}}<h2>Choose a size</h2>{{else}}<h3>Choose a size</h3>{{end}}
+<p>Small feeds six, medium feeds twelve, large feeds twenty and the party cake feeds forty. We need two days for any of them, and a week in December. Tell us if someone cannot eat nuts, eggs or milk and we will suggest something that everyone at the table can share.</p>
+<div id="flavour"><h2>Carrot and walnut</h2>
+<p>Moist, lightly spiced, with a thick layer of cream cheese icing.</p></div>
+<div id="{{if .Fixed}}chocolate{{else}}flavour{{end}}"><h2>Dark chocolate</h2>
+<p>Three layers, not too sweet, with a glaze that cracks when you cut it.</p></div>
+<div id="lemon"><h2>Lemon and poppy seed</h2>
+<p>Sharp and light. The one we bake for ourselves on birthdays.</p></div>
+<p>Collect your cake from the shop, or ask about delivery if you live nearby. Every cake comes in a box with a note on how to keep it.</p>
+{{template "foot" .}}

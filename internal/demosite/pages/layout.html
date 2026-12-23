@@ -1,0 +1,41 @@
+{{define "head"}}<!doctype html>
+<html{{if .Fixed}} lang="en"{{end}}>
+<head>
+<meta charset="utf-8">
+{{- end}}
+
+{{define "assets"}}
+<link rel="stylesheet" href="/style.css">
+<script src="/menu.js"{{if .Fixed}} defer{{end}}></script>
+</head>
+<body>
+<header>
+  <a href="/" class="logo">{{if .Fixed}}<img src="/img/logo.svg" alt="Crumb &amp; Co. home" width="48" height="48">{{else}}<img src="/img/logo.svg">{{end}}</a>
+  <nav>
+    <a href="/breads">Breads</a>
+    <a href="/cakes">Cakes</a>
+    <a href="/about">About us</a>
+    <a href="/order">Order online</a>
+    <a href="/contact">Contact</a>
+    {{- if .Fixed}}
+    <a href="/wholesale">Wholesale</a>
+    {{- end}}
+  </nav>
+</header>
+<main>
+{{- end}}
+
+{{define "foot"}}
+</main>
+<footer>
+  <p>Crumb &amp; Co. is a made-up bakery. This site exists to test a website checker.</p>
+  <p>Flour from <a href="https://harbourmill.example/">Harbour Mill</a>.</p>
+</footer>
+</body>
+</html>
+{{end}}
+
+{{define "social"}}{{if .Fixed}}
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:image" content="https://crumbandco.example/img/loaf.jpg">
+<link rel="canonical" href="https://crumbandco.example{{.Path}}">{{end}}{{end}}

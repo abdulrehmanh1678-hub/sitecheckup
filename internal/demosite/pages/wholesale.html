@@ -1,0 +1,14 @@
+{{template "head" .}}
+{{if .Fixed}}<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="Fresh bread for cafés and restaurants, delivered before you open. No minimum in the first month, one simple price list and a standing order you can change.">
+{{else}}<title>Wholesale bread</title>{{end}}
+{{template "social" .}}
+{{template "assets" .}}
+<h1>Bread for your café</h1>
+<p>We deliver to cafés and restaurants before they open.</p>
+{{if .Fixed}}<p>Tell us what you serve and we will suggest two or three loaves that suit it, then bring samples for your kitchen to try. There is no minimum order in the first month, so you can find out what your customers like before you decide.</p>
+<h2>How it works</h2>
+<p>You set a standing order and change it by message before noon the day before. We deliver between five and seven in the morning, Tuesday to Saturday, and leave the crates wherever you like. You get one invoice at the end of the month with one price list for everything we bake.</p>
+<p><a href="/contact">Write to us about wholesale orders</a> and we will call you back.</p>{{else}}<p>Write to us for prices.</p>{{end}}
+{{template "foot" .}}

@@ -1,0 +1,17 @@
+{{define "open"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+{{end}}
+
+{{define "by"}}{{if or .Logo .PreparedBy .Contact}}
+<div class="by">
+  {{if .Logo}}<img src="{{.Logo | safeLogo}}" alt="{{if .PreparedBy}}{{.PreparedBy}}{{else}}Logo{{end}}">{{end}}
+  {{if .PreparedBy}}<p>Prepared by <strong>{{.PreparedBy}}</strong></p>{{end}}
+  {{if .Contact}}<p class="quiet">{{.Contact}}</p>{{end}}
+</div>{{end}}{{end}}
+
+{{define "sev"}}<span class="sev {{.}}"><i aria-hidden="true">{{mark .}}</i>{{severity .}}</span>{{end}}
