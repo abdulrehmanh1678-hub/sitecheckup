@@ -163,6 +163,7 @@ type Rule struct {
 	Why      string
 	Fix      string
 
+	content bool                   // judges text, images or controls, which a script-built page doesn't have yet
 	applies func(*crawl.Site) bool // nil means always
 	check   func(*crawl.Site, addFunc)
 }
@@ -190,12 +191,16 @@ func Run(site *crawl.Site, tool string, ignore []string) (*Report, error) {
 		Notes:     notes(site, ignore),
 	}
 	perPage := map[string]int{}
+	built := scriptBuilt(site)
 	for _, rule := range Rules {
 		if skip[rule.ID] || rule.applies != nil && !rule.applies(site) {
 			continue
 		}
 		issue, pages := evaluate(rule, site)
 		if len(issue.Findings) == 0 {
+			if rule.content && built == len(site.Pages) {
+				continue // nothing was there to judge, which is not the same as passing
+			}
 			report.Passed = append(report.Passed, Passed{rule.ID, rule.Good, rule.Category})
 			continue
 		}
@@ -405,6 +410,9 @@ func notes(site *crawl.Site, ignore []string) []string {
 	if n := len(site.Skipped); n > 0 {
 		out = append(out, fmt.Sprintf("%s left out because robots.txt or the audit settings exclude them.", plural(n, "address was", "addresses were")))
 	}
+	if n := scriptBuilt(site); n > 0 {
+		out = append(out, fmt.Sprintf("%s itself in the browser with JavaScript, which this audit does not run. Headings, images, links and forms that appear later were not checked, so look at them by hand.", plural(n, "page builds", "pages build")))
+	}
 	unsure := 0
 	for _, r := range site.Checks {
 		if r.Err == nil && r.Unsure() {
@@ -418,6 +426,16 @@ func notes(site *crawl.Site, ignore []string) []string {
 		out = append(out, fmt.Sprintf("%s switched off for this audit.", plural(len(ignore), "check was", "checks were")))
 	}
 	return out
+}
+
+func scriptBuilt(site *crawl.Site) int {
+	n := 0
+	for _, p := range site.Pages {
+		if p.Doc.ScriptBuilt {
+			n++
+		}
+	}
+	return n
 }
 
 func plural(n int, one, many string) string {

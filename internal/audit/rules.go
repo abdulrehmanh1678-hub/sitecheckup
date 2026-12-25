@@ -122,21 +122,21 @@ var seoRules = []Rule{
 		check: func(s *crawl.Site, add addFunc) { duplicates(s, description, add) },
 	},
 	{
-		ID: "h1-missing", Category: SEO, Severity: Medium,
+		ID: "h1-missing", Category: SEO, Severity: Medium, content: true,
 		Title: "Pages without a main heading",
 		Good:  "Every page has a main heading",
 		Why:   "The main heading tells visitors, search engines and screen readers what the page is about.",
 		Fix:   "Put the page's name in one <h1> near the top.",
 		check: func(s *crawl.Site, add addFunc) {
 			for _, p := range s.Pages {
-				if len(mainHeadings(p)) == 0 {
+				if len(mainHeadings(p)) == 0 && !p.Doc.ScriptBuilt {
 					add(p, "", "")
 				}
 			}
 		},
 	},
 	{
-		ID: "h1-multiple", Category: SEO, Severity: Low,
+		ID: "h1-multiple", Category: SEO, Severity: Low, content: true,
 		Title: "Pages with several main headings",
 		Good:  "No page has more than one main heading",
 		Why:   "Several main headings blur what the page is about.",
@@ -288,14 +288,28 @@ var seoRules = []Rule{
 		},
 	},
 	{
-		ID: "thin-content", Category: SEO, Severity: Low,
+		ID: "script-built", Category: SEO, Severity: Medium,
+		Title: "Pages that are empty until a script runs",
+		Good:  "Pages arrive with their content",
+		Why:   "The server sends an almost empty page, and JavaScript fills it in. Google usually reads such pages, but later than others. Link previews in chats, many other search engines and AI assistants see only the empty page.",
+		Fix:   "Send the main heading and the most important text in the page itself. Most frameworks can do this for you: look for server rendering or prerendering.",
+		check: func(s *crawl.Site, add addFunc) {
+			for _, p := range s.Pages {
+				if p.Doc.ScriptBuilt {
+					add(p, fmt.Sprintf("%s before scripts run", plural(p.Doc.Words, "word", "words")), "")
+				}
+			}
+		},
+	},
+	{
+		ID: "thin-content", Category: SEO, Severity: Low, content: true,
 		Title: "Pages with very little text",
 		Good:  "Pages have enough text to be found",
 		Why:   "A page with a few words gives a search engine nothing to match against what people type.",
 		Fix:   fmt.Sprintf("Answer the questions customers ask about the topic. Under %d words is a sign that something is missing.", minWords),
 		check: func(s *crawl.Site, add addFunc) {
 			for _, p := range s.Pages {
-				if p.Doc.Words < minWords && indexable(p) {
+				if p.Doc.Words < minWords && indexable(p) && !p.Doc.ScriptBuilt {
 					add(p, plural(p.Doc.Words, "word", "words"), "")
 				}
 			}
@@ -364,7 +378,7 @@ var linkRules = []Rule{
 		},
 	},
 	{
-		ID: "broken-anchor", Category: Links, Severity: Low,
+		ID: "broken-anchor", Category: Links, Severity: Low, content: true,
 		Title: "Links to a section that does not exist",
 		Good:  "Links to page sections all land",
 		Why:   "The visitor asks to jump to a section and nothing happens, or they land at the top of the page.",
@@ -378,7 +392,7 @@ var linkRules = []Rule{
 						continue // "#/route" and "#!page" belong to scripts
 					}
 					seen[l.URL] = true
-					if to := s.PageFor(l.URL); to != nil && !to.Doc.Anchors[u.Fragment] {
+					if to := s.PageFor(l.URL); to != nil && !to.Doc.ScriptBuilt && !to.Doc.Anchors[u.Fragment] {
 						add(p, fmt.Sprintf("%s jumps to #%s on %s, which has no such section", linkName(l.Name), u.Fragment, Short(s.Start, to.Final)), "")
 					}
 				}
@@ -417,7 +431,7 @@ var linkRules = []Rule{
 
 var accessibilityRules = []Rule{
 	{
-		ID: "image-alt", Category: Accessibility, Severity: High,
+		ID: "image-alt", Category: Accessibility, Severity: High, content: true,
 		Title: "Images without a text description",
 		Good:  "Every image has a text description",
 		Why:   "People who use a screen reader hear only \"image\" or a file name. Search engines also read this text to list pictures.",
@@ -433,7 +447,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "form-label", Category: Accessibility, Severity: High,
+		ID: "form-label", Category: Accessibility, Severity: High, content: true,
 		Title: "Form fields without a label",
 		Good:  "Every form field has a label",
 		Why:   "A screen reader cannot say what to type, and voice control cannot reach the field. Grey hint text inside the box does not count: it vanishes when someone starts typing.",
@@ -447,7 +461,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "button-name", Category: Accessibility, Severity: High,
+		ID: "button-name", Category: Accessibility, Severity: High, content: true,
 		Title: "Buttons without a name",
 		Good:  "Every button has a name",
 		Why:   "A button that shows only an icon is announced as \"button\", with no hint of what it does.",
@@ -461,7 +475,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "link-name", Category: Accessibility, Severity: Medium,
+		ID: "link-name", Category: Accessibility, Severity: Medium, content: true,
 		Title: "Links without any text",
 		Good:  "Every link has a name",
 		Why:   "A link around an icon or an undescribed picture is read out as its web address, or not at all.",
@@ -519,7 +533,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "heading-order", Category: Accessibility, Severity: Low,
+		ID: "heading-order", Category: Accessibility, Severity: Low, content: true,
 		Title: "Headings that skip a level",
 		Good:  "Headings follow in order",
 		Why:   "Screen reader users move around by heading. A jump from level 2 to level 4 sounds as if a section is missing.",
@@ -538,7 +552,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "vague-link", Category: Accessibility, Severity: Low,
+		ID: "vague-link", Category: Accessibility, Severity: Low, content: true,
 		Title: "Links with vague text",
 		Good:  "Link text says where each link goes",
 		Why:   "Screen readers can list the links on a page. \"Click here\" five times tells nobody anything, and search engines learn nothing either.",
@@ -557,7 +571,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "alt-filename", Category: Accessibility, Severity: Low,
+		ID: "alt-filename", Category: Accessibility, Severity: Low, content: true,
 		Title: "Image descriptions that are only a file name",
 		Good:  "Image descriptions are written for people",
 		Why:   "\"IMG_2041.jpg\" read aloud helps nobody.",
@@ -573,7 +587,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "frame-title", Category: Accessibility, Severity: Low,
+		ID: "frame-title", Category: Accessibility, Severity: Low, content: true,
 		Title: "Embedded content without a title",
 		Good:  "Embedded content has a title",
 		Why:   "Maps and videos are announced only as \"frame\", so people cannot tell whether to enter or skip them.",
@@ -589,7 +603,7 @@ var accessibilityRules = []Rule{
 		},
 	},
 	{
-		ID: "duplicate-id", Category: Accessibility, Severity: Low,
+		ID: "duplicate-id", Category: Accessibility, Severity: Low, content: true,
 		Title: "The same id used more than once",
 		Good:  "Ids are unique on each page",
 		Why:   "Labels and links to a section find their target by id. With two of the same, they can reach the wrong one.",
@@ -634,7 +648,7 @@ var speedRules = []Rule{
 		},
 	},
 	{
-		ID: "large-image", Category: Speed, Severity: Medium,
+		ID: "large-image", Category: Speed, Severity: Medium, content: true,
 		Title: "Images that are larger than they need to be",
 		Good:  "Images are a sensible size",
 		Why:   "Photos straight from a camera are often ten times larger than a screen can show.",
@@ -709,7 +723,7 @@ var speedRules = []Rule{
 		},
 	},
 	{
-		ID: "image-size", Category: Speed, Severity: Low,
+		ID: "image-size", Category: Speed, Severity: Low, content: true,
 		Title: "Images without a set size",
 		Good:  "Images reserve their space",
 		Why:   "Text jumps down as each picture loads, and people tap the wrong thing.",

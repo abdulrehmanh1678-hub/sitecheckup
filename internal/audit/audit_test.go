@@ -127,6 +127,39 @@ func TestIgnore(t *testing.T) {
 	}
 }
 
+// When every page is an empty frame, checks on its content have nothing to look at. They must not count as passed.
+func TestEmptyFramesPassNothing(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html")
+		fmt.Fprint(w, `<html lang="en"><div id="root"></div><script src="/app.js"></script>`)
+	}))
+	defer server.Close()
+	site, err := crawl.Run(t.Context(), crawl.Options{Start: server.URL, SkipExternal: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := Run(site, "test", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	passed := map[string]bool{}
+	for _, p := range report.Passed {
+		passed[p.ID] = true
+	}
+	for _, id := range []string{"image-alt", "form-label", "button-name", "link-name", "heading-order", "h1-multiple"} {
+		if passed[id] {
+			t.Errorf("%s passed on a page with nothing in it", id)
+		}
+	}
+	if !passed["html-lang"] {
+		t.Error("html-lang can be judged from the frame, so it should have passed")
+	}
+}
+
 // Cases the demo does not cover, each on a tiny site of its own.
 func TestRulesOnSmallSites(t *testing.T) {
 	page := func(body string, headers ...string) http.HandlerFunc {
@@ -232,6 +265,36 @@ func TestRulesOnSmallSites(t *testing.T) {
 				"/": page(`<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-ancestors 'none'"></head>`),
 			},
 			clear: "csp", find: "framing",
+		},
+		{
+			name:   "an app's empty frame is one finding, not a missing heading and thin text",
+			routes: map[string]http.HandlerFunc{"/": page(`<div id="root"></div><script type="module" src="data:,"></script><script src="/app.js"></script>`), "/app.js": page("")},
+			find:   "script-built", clear: "h1-missing thin-content", detail: "1 page builds itself in the browser",
+		},
+		{
+			name: "a frame that says it needs JavaScript",
+			routes: map[string]http.HandlerFunc{
+				"/":       page(`<header>Invoices Clients Settings</header><button></button><main></main><noscript><p>This app needs JavaScript.</p></noscript><script src="/app.js"></script>`),
+				"/app.js": page(""),
+			},
+			find: "script-built button-name", clear: "h1-missing thin-content", detail: "3 words before scripts run",
+		},
+		{
+			name: "a short page with a heading and a script is an ordinary page",
+			routes: map[string]http.HandlerFunc{
+				"/":       page(`<h1>Closed</h1><div id="map"></div><noscript>Turn on JavaScript to see the map</noscript><script src="/map.js"></script>`),
+				"/map.js": page(""),
+			},
+			find: "thin-content", clear: "script-built",
+		},
+		{
+			name: "a link into a script-built page can't be judged",
+			routes: map[string]http.HandlerFunc{
+				"/":       page(`<h1>Shop</h1><a href="/app#basket">Basket</a>`),
+				"/app":    page(`<div id="app"></div><script src="/app.js"></script>`),
+				"/app.js": page(""),
+			},
+			find: "script-built", clear: "broken-anchor",
 		},
 		{
 			name:   "a policy in the page's body is ignored by browsers",

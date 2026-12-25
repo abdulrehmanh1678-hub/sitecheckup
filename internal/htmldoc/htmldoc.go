@@ -40,6 +40,7 @@ type Document struct {
 	DuplicateIDs    []string
 	Words           int
 	Elements        int
+	ScriptBuilt     bool // a script fills the page in, so the markup is only its frame
 }
 
 // Heading is an h1 to h6 in document order.
@@ -102,8 +103,46 @@ func Parse(r io.Reader, base *url.URL) (*Document, error) {
 	}
 	p.index(root)
 	p.walk(root, state{})
-	p.doc.Words = countWords(root)
+	body := findBody(root)
+	if body != nil {
+		p.doc.Words = len(strings.Fields(visibleText(body)))
+		p.doc.ScriptBuilt = p.scriptBuilt(body)
+	}
 	return p.doc, nil
+}
+
+// scriptBuilt recognises a page whose content arrives with JavaScript: it runs
+// a script, has little text and no main heading, and either tells visitors
+// without JavaScript that they need it or holds an empty box to fill.
+func (p *parser) scriptBuilt(body *html.Node) bool {
+	if len(p.doc.Scripts) == 0 || p.doc.Words >= 100 {
+		return false
+	}
+	for _, h := range p.doc.Headings {
+		if h.Level == 1 && h.Text != "" {
+			return false
+		}
+	}
+	found := false
+	var look func(*html.Node)
+	look = func(n *html.Node) {
+		if n.Type == html.ElementNode {
+			switch n.DataAtom {
+			case atom.Noscript:
+				// The parser keeps what is inside <noscript> as text, tags and all.
+				found = found || strings.Contains(strings.ToLower(rawText(n)), "javascript")
+				return
+			case atom.Div, atom.Main, atom.Section:
+				// An app's empty root. With more text than this around it, the box is a detail of the page.
+				found = found || p.doc.Words < 20 && attr(n, "id") != "" && n.FirstChild == nil
+			}
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			look(c)
+		}
+	}
+	look(body)
+	return found
 }
 
 type parser struct {
@@ -415,22 +454,16 @@ func blockLevel(a atom.Atom) bool {
 	return false
 }
 
-func countWords(root *html.Node) int {
-	var body *html.Node
-	var find func(*html.Node)
-	find = func(n *html.Node) {
-		if n.DataAtom == atom.Body && n.Type == html.ElementNode {
-			body = n
-		}
-		for c := n.FirstChild; c != nil && body == nil; c = c.NextSibling {
-			find(c)
+func findBody(n *html.Node) *html.Node {
+	if n.Type == html.ElementNode && n.DataAtom == atom.Body {
+		return n
+	}
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if body := findBody(c); body != nil {
+			return body
 		}
 	}
-	find(root)
-	if body == nil {
-		return 0
-	}
-	return len(strings.Fields(visibleText(body)))
+	return nil
 }
 
 func rawText(n *html.Node) string {

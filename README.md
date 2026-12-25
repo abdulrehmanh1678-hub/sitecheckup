@@ -4,7 +4,7 @@
 
 Point it at a website and get a report you can hand to the owner: what is wrong, why it matters to their business, and what to do about it.
 
-sitecheckup is one small program with no account, no server and no browser to install. It crawls a site politely, runs 54 checks on search engine basics, broken links, accessibility, speed and security, and writes a single HTML file with **your** name, logo and color on it.
+sitecheckup is one small program with no account, no server and no browser to install. It crawls a site politely, runs 55 checks on search engine basics, broken links, accessibility, speed and security, and writes a single HTML file with **your** name, logo and color on it.
 
 ![The first page of a report: a score of 38 out of 100, a bar for each category and the five things to fix first](docs/report.png)
 
@@ -59,7 +59,7 @@ A problem counts as fixed only if the check ran again and passed. Switching a ch
 | Speed | 20% | slow server, heavy pages, oversized images, no compression, no caching, blocking scripts |
 | Security | 15% | no HTTPS or no redirect to it, certificate about to expire, mixed content, insecure forms, cookie flags, security headers |
 
-`sitecheckup rules` prints all 54 with their names. Turn some off with `-ignore csp,framing`.
+`sitecheckup rules` prints all 55 with their names. Turn some off with `-ignore csp,framing`.
 
 ### How the score works
 
@@ -80,7 +80,7 @@ It also tries not to raise false alarms. A failed HEAD request is repeated with 
 
 ## What it cannot see
 
-- **Anything built by JavaScript.** It reads the HTML the server sends. A site that draws itself in the browser will look almost empty.
+- **Anything built by JavaScript.** It reads the HTML the server sends. When a page is only a frame that a script fills in, the report says so, and checks that had nothing to look at count neither as passed nor as failed.
 - **Fonts, videos and files named inside stylesheets**, which are not counted in page size.
 - **Color contrast, keyboard use and whether alt text makes sense.** These need a person, and the report says so.
 - **Real loading times.** Server wait is measured from your computer. For what visitors experience, use field data such as the Chrome UX Report.
@@ -102,7 +102,7 @@ cmd/sitecheckup    the commands and their flags
 internal/crawl     fetching: rate limits, redirects, robots.txt, sitemaps, page budget
 internal/robots    robots.txt parser that follows RFC 9309
 internal/htmldoc   turns HTML into titles, links, images and accessible names
-internal/audit     the 54 rules, scoring and comparison
+internal/audit     the 55 rules, scoring and comparison
 internal/report    HTML, JSON and terminal output
 internal/demosite  the bakery, broken and repaired, on a transport that cannot leave .example
 ```
