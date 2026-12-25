@@ -60,6 +60,15 @@ func TestHead(t *testing.T) {
 	}
 }
 
+func TestPolicyInMarkup(t *testing.T) {
+	d := parse(t, `<head><meta http-equiv="content-security-policy" content=" default-src 'self' ">
+		<meta http-equiv="Content-Security-Policy" content="img-src data:"><meta http-equiv="refresh" content="5"></head>
+		<body><meta http-equiv="Content-Security-Policy" content="script-src 'none'"></body>`)
+	if d.Policy != "default-src 'self', img-src data:" {
+		t.Errorf("Policy = %q", d.Policy)
+	}
+}
+
 func TestLinkNamesAndAddresses(t *testing.T) {
 	d := parse(t, `
 		<a href="other.html">Other</a>

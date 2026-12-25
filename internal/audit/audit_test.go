@@ -226,6 +226,18 @@ func TestRulesOnSmallSites(t *testing.T) {
 			routes: map[string]http.HandlerFunc{"/": page("x", "X-Frame-Options", "DENY", "Server", "nginx")},
 			clear:  "framing version-leak", find: "csp",
 		},
+		{
+			name: "a policy in the page itself counts, but can't stop framing",
+			routes: map[string]http.HandlerFunc{
+				"/": page(`<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-ancestors 'none'"></head>`),
+			},
+			clear: "csp", find: "framing",
+		},
+		{
+			name:   "a policy in the page's body is ignored by browsers",
+			routes: map[string]http.HandlerFunc{"/": page(`<p>Hello<meta http-equiv="Content-Security-Policy" content="default-src 'self'">`)},
+			find:   "csp",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

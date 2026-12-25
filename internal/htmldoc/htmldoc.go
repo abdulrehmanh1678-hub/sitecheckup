@@ -22,6 +22,7 @@ type Document struct {
 	Viewport        string
 	HasViewport     bool
 	Robots          string // lower-cased content of <meta name="robots">
+	Policy          string // content security policy set by the page itself, in <meta http-equiv>
 	Canonicals      []string
 	OpenGraph       map[string]string
 	StructuredData  int
@@ -199,7 +200,7 @@ func (p *parser) element(n *html.Node, s state) {
 	case atom.Title:
 		d.Titles = append(d.Titles, collapse(rawText(n)))
 	case atom.Meta:
-		p.meta(n)
+		p.meta(n, s.inHead)
 	case atom.Link:
 		p.link(n)
 	case atom.H1, atom.H2, atom.H3, atom.H4, atom.H5, atom.H6:
@@ -261,9 +262,13 @@ func (p *parser) element(n *html.Node, s state) {
 	}
 }
 
-func (p *parser) meta(n *html.Node) {
+func (p *parser) meta(n *html.Node, inHead bool) {
 	d := p.doc
 	content := strings.TrimSpace(attr(n, "content"))
+	// A policy in the markup counts only inside <head>, and pages can have several.
+	if inHead && strings.EqualFold(strings.TrimSpace(attr(n, "http-equiv")), "content-security-policy") && content != "" {
+		d.Policy = strings.TrimPrefix(d.Policy+", "+content, ", ")
+	}
 	switch strings.ToLower(strings.TrimSpace(attr(n, "name"))) {
 	case "description":
 		d.Descriptions = append(d.Descriptions, collapse(content))

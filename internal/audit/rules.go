@@ -833,9 +833,15 @@ var securityRules = []Rule{
 		ID: "csp", Category: Security, Severity: Low,
 		Title: "No content security policy",
 		Good:  "A content security policy is set",
-		Why:   "A Content-Security-Policy header limits which scripts may run, which blunts many attacks on forms and checkouts.",
-		Fix:   "Start with Content-Security-Policy-Report-Only to see what the site loads, then enforce it.",
-		check: missingHeader(func(h http.Header) bool { return h.Get("Content-Security-Policy") != "" }),
+		Why:   "A content security policy limits which scripts may run, which blunts many attacks on forms and checkouts.",
+		Fix:   "Start with a Content-Security-Policy-Report-Only header to see what the site loads, then enforce it. Where you can't set headers, a <meta http-equiv> tag at the top of the page works too.",
+		check: func(s *crawl.Site, add addFunc) {
+			for _, p := range s.Pages {
+				if p.Header.Get("Content-Security-Policy") == "" && p.Doc.Policy == "" {
+					add(p, "", "")
+				}
+			}
+		},
 	},
 	{
 		ID: "nosniff", Category: Security, Severity: Low,
@@ -850,7 +856,7 @@ var securityRules = []Rule{
 		Title: "Other sites can embed these pages",
 		Good:  "Other sites cannot embed these pages",
 		Why:   "A hostile site can load the page invisibly and trick visitors into clicking on it.",
-		Fix:   "Send Content-Security-Policy: frame-ancestors 'self', or X-Frame-Options: SAMEORIGIN.",
+		Fix:   "Send Content-Security-Policy: frame-ancestors 'self', or X-Frame-Options: SAMEORIGIN. Browsers ignore both in a <meta> tag, so this one needs a header.",
 		check: missingHeader(func(h http.Header) bool {
 			return h.Get("X-Frame-Options") != "" || strings.Contains(strings.ToLower(h.Get("Content-Security-Policy")), "frame-ancestors")
 		}),
